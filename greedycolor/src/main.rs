@@ -1,5 +1,5 @@
 use rand::RngExt;
-use std::collections::HashSet;
+use std::collections::BTreeSet;
 
 struct Graph {
     g: Vec<u32>,
@@ -38,27 +38,31 @@ fn main() {
         }
         println!();
     }
-    // println!("Hello, world!{}", "test");
+    let mut table_col: Vec<u32> = vec![0; nv as usize];
+    greedy(&mut g, &mut table_col, nv as u32);
+    for c in table_col.iter() {
+        print!("{} ", *c);
+    }
+    println!();
 }
 
 fn greedyc(
     graph: &mut Graph,
-    no_col: &HashSet<i32>,
-    new_color: &mut HashSet<i32>,
+    no_col: &BTreeSet<i32>,
+    new_color: &mut BTreeSet<i32>,
     color: u32,
     table_col: &mut [u32],
 ) {
     new_color.clear();
-    for q in no_col {
+    for q in no_col.iter() {
         let mut adj: bool = false;
-
         for w in new_color.iter() {
             if *graph.edge(*q, *w) == 1 {
                 adj = true;
                 break;
             }
         }
-        if adj {
+        if !adj {
             table_col[*q as usize] = color;
             new_color.insert(*q);
         }
@@ -67,14 +71,12 @@ fn greedyc(
 
 fn greedy(graph: &mut Graph, table_col: &mut [u32], nv: u32) {
     let mut color: u32 = 0;
-    let mut no_col: HashSet<i32> = (0..nv as i32).collect();
-    let mut new_color: HashSet<i32> = HashSet::new();
+    let mut no_col: BTreeSet<i32> = (0..nv as i32).collect();
+    let mut new_color: BTreeSet<i32> = BTreeSet::new();
 
     while !no_col.is_empty() {
         greedyc(graph, &no_col, &mut new_color, color, table_col);
-        for q in new_color.iter() {
-            no_col.remove(q);
-        }
+        no_col = &no_col - &new_color;
         color += 1;
     }
 }
