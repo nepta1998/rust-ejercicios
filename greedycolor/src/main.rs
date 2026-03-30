@@ -38,9 +38,15 @@ fn main() {
         }
         println!();
     }
-    let mut table_col: Vec<u32> = vec![0; nv as usize];
+    let mut table_col: Vec<i32> = vec![-1; nv as usize];
+    let mut table_col2: Vec<i32> = vec![-1; nv as usize];
     greedy(&mut g, &mut table_col, nv as u32);
     for c in table_col.iter() {
+        print!("{} ", *c);
+    }
+    println!();
+    greedy_opt(&mut g, &mut table_col2, nv as u32);
+    for c in table_col2.iter() {
         print!("{} ", *c);
     }
     println!();
@@ -51,7 +57,7 @@ fn greedyc(
     no_col: &BTreeSet<i32>,
     new_color: &mut BTreeSet<i32>,
     color: u32,
-    table_col: &mut [u32],
+    table_col: &mut [i32],
 ) {
     new_color.clear();
     for q in no_col.iter() {
@@ -63,13 +69,13 @@ fn greedyc(
             }
         }
         if !adj {
-            table_col[*q as usize] = color;
+            table_col[*q as usize] = color as i32;
             new_color.insert(*q);
         }
     }
 }
 
-fn greedy(graph: &mut Graph, table_col: &mut [u32], nv: u32) {
+fn greedy(graph: &mut Graph, table_col: &mut [i32], nv: u32) {
     let mut color: u32 = 0;
     let mut no_col: BTreeSet<i32> = (0..nv as i32).collect();
     let mut new_color: BTreeSet<i32> = BTreeSet::new();
@@ -78,5 +84,24 @@ fn greedy(graph: &mut Graph, table_col: &mut [u32], nv: u32) {
         greedyc(graph, &no_col, &mut new_color, color, table_col);
         no_col = &no_col - &new_color;
         color += 1;
+    }
+}
+
+fn greedy_opt(graph: &mut Graph, table_col: &mut [i32], nv: u32) {
+    let mut forbidden_color = vec![false; nv as usize];
+
+    for u in 0..nv as usize {
+        for v in 0..nv as usize {
+            if v != u && *graph.edge(u as i32, v as i32) == 1 && table_col[v] != -1 {
+                forbidden_color[table_col[v] as usize] = true;
+            }
+        }
+        for (c, t) in forbidden_color.iter().enumerate() {
+            if !*t {
+                table_col[u] = c as i32;
+                break;
+            }
+        }
+        forbidden_color.fill(false);
     }
 }
